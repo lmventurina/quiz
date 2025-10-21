@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shape Language Quiz</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        /* Basic Styling */
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f4f7f9; /* Light gray-blue background */
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            overflow: hidden;
+            margin: 0;
+            padding: 20px;
+        }
+
+        /* Quiz Container */
+        .quiz-container {
+            background-color: #ffffff;
+            border-radius: 15px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+            width: 600px;
+            max-width: 100%;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .quiz-header {
+            padding: 2rem 2.5rem;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        h2 {
+            padding: 0;
+            margin: 0 0 1.5rem 0;
+            text-align: center;
+            font-weight: 700;
+            color: #333;
+            line-height: 1.4;
+        }
+        
+        /* Answer List */
+        ul {
+            list-style-type: none;
+            padding: 0;
+        }
+
+        ul li {
+            font-size: 1.1rem;
+            margin: 1rem 0;
+            padding: 1rem;
+            border: 2px solid #e0e6eb;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background-color 0.2s ease-in-out, border-color 0.2s ease-in-out, transform 0.2s ease;
+            display: flex;
+            align-items: center;
+        }
+
+        ul li:hover {
+            background-color: #f9fafb;
+            transform: translateY(-2px);
+        }
+
+        ul li label {
+            cursor: pointer;
+            margin-left: 0.75rem;
+            flex-grow: 1;
+        }
+
+        input[type='radio'] {
+            cursor: pointer;
+            width: 20px;
+            height: 20px;
+        }
+
+        /* Submit Button */
+        button {
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            color: #fff;
+            border: none;
+            display: block;
+            width: 100%;
+            cursor: pointer;
+            font-size: 1.2rem;
+            font-family: inherit;
+            font-weight: 700;
+            padding: 1.5rem;
+            transition: background-color 0.2s ease-in-out, opacity 0.2s;
+        }
+
+        button:hover {
+            opacity: 0.9;
+        }
+
+        button:focus {
+            outline: none;
+        }
+
+        /* Feedback classes added with JavaScript */
+        .correct {
+            background-color: #e0fbe2;
+            border-color: #5cb85c !important;
+        }
+
+        .incorrect {
+            background-color: #fbe0e2;
+            border-color: #d9534f !important;
+        }
+
+        /* Final results styling */
+        .quiz-container h2.results-title {
+             margin-bottom: 1rem;
+        }
+        .quiz-container h3.results-score {
+            text-align: center;
+            font-size: 1.5rem;
+            margin-bottom: 2rem;
+            color: #555;
+        }
+        .quiz-container button.reload-btn {
+            border-radius: 0 0 15px 15px;
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="quiz-container" id="quiz">
+        <div class="quiz-header">
+            <h2 id="question">Question text</h2>
+            <ul>
+                <li>
+                    <input type="radio" name="answer" id="a" class="answer">
+                    <label for="a" id="a_text">Answer A</label>
+                </li>
+                <li>
+                    <input type="radio" name="answer" id="b" class="answer">
+                    <label for="b" id="b_text">Answer B</label>
+                </li>
+                <li>
+                    <input type="radio" name="answer" id="c" class="answer">
+                    <label for="c" id="c_text">Answer C</label>
+                </li>
+                <li>
+                    <input type="radio" name="answer" id="d" class="answer">
+                    <label for="d" id="d_text">Answer D</label>
+                </li>
+            </ul>
+        </div>
+        <button id="submit">Submit</button>
+    </div>
+
+    <script>
+        // --- QUIZ DATA FROM THE JSON FILE ---
+        const quizJSON = {
+            "Vk": [{
+                "XAa": 0,
+                "question": "According to the video, what is the main goal of using 'shape language' in character design?",
+                "hint": "Think about why animation studios use this technique for their heroes and villains.",
+                "ME": [{
+                    "text": "To make characters more colorful and bright.",
+                    "Wr": false
+                }, {
+                    "text": "To create memorable characters by communicating their personality through shapes.",
+                    "Wr": true
+                }, {
+                    "text": "To ensure all characters look realistic and lifelike.",
+                    "Wr": false
+                }, {
+                    "text": "To make the drawing process faster for animators.",
+                    "Wr": false
+                }]
+            }, {
+                "XAa": 0,
+                "question": "Which basic shape is most often used to design characters that are friendly, harmless, and approachable?",
+                "hint": "Which shape has no sharp edges or points?",
+                "ME": [{
+                    "text": "Circle",
+                    "Wr": true
+                }, {
+                    "text": "Square",
+                    "Wr": false
+                }, {
+                    "text": "Triangle",
+                    "Wr": false
+                }, {
+                    "text": "Rectangle",
+                    "Wr": false
+                }]
+            }, {
+                "XAa": 0,
+                "question": "A character designed primarily with squares and rectangles would most likely be perceived as...",
+                "hint": "Think about what objects in the real world are square (like a brick, a box, or a safe).",
+                "ME": [{
+                    "text": "Fast, sneaky, and energetic.",
+                    "Wr": false
+                }, {
+                    "text": "Shy, innocent, and soft.",
+                    "Wr": false
+                }, {
+                    "text": "Stable, strong, and reliable (or stubborn).",
+                    "Wr": true
+                }, {
+                    "text": "Mysterious and magical.",
+                    "Wr": false
+                }]
+            }, {
+                "XAa": 0,
+                "question": "Why are triangles often used to design villains or dangerous characters?",
+                "hint": "What do you associate with sharp points in nature?",
+                "ME": [{
+                    "text": "Because triangles are the easiest shape to draw.",
+                    "Wr": false
+                }, {
+                    "text": "Because triangles look soft and welcoming.",
+                    "Wr": false
+                }, {
+                    "text": "Because their sharp points and dynamic lines convey danger, aggression, and energy.",
+                    "Wr": true
+                }, {
+                    "text": "Because triangles are a very stable and unmoving shape.",
+                    "Wr": false
+                }]
+            }, {
+                "XAa": 0,
+                "question": "The video discusses 'Shape Association.' What does this term mean?",
+                "hint": "It's about the connection between a shape and a feeling or idea.",
+                "ME": [{
+                    "text": "The idea that we emotionally and psychologically connect basic shapes with specific traits and personalities.",
+                    "Wr": true
+                }, {
+                    "text": "A rule that characters must only be made from one shape.",
+                    "Wr": false
+                }, {
+                    "text": "A technique for fitting all characters into a square frame.",
+                    "Wr": false
+                }, {
+                    "text": "The process of associating a character with a famous actor.",
+                    "Wr": false
+                }]
+            }, {
+                "XAa": 0,
+                "question": "A hero character, like a superhero, is often designed with which shape to show they are both stable AND dynamic?",
+                "hint": "Think of the classic 'superhero' body type. What shape does it create?",
+                "ME": [{
+                    "text": "A soft circle, to show they are harmless.",
+                    "Wr": false
+                }, {
+                    "text": "A perfect square, to show they are stubborn.",
+                    "Wr": false
+                }, {
+                    "text": "An inverted triangle (wide at the top, small at the bottom).",
+                    "Wr": true
+                }, {
+                    "text": "A random combination of all three shapes.",
+                    "Wr": false
+                }]
+            }, {
+                "XAa": 0,
+                "question": "What is the main topic of the first major section of the tutorial (starting around 0:14)?",
+                "hint": "Look at the timestamps provided in the video's description.",
+                "ME": [{
+                    "text": "Shape Association",
+                    "Wr": false
+                }, {
+                    "text": "What is Shape Design?",
+                    "Wr": true
+                }, {
+                    "text": "Shape Language",
+                    "Wr": false
+                }, {
+                    "text": "Character Color Theory",
+                    "Wr": false
+                }]
+            }, {
+                "XAa": 0,
+                "question": "A character designer wants to create a 'sidekick' character who is goofy, bouncy, and completely non-threatening. Which shape should dominate the design?",
+                "hint": "Which shape is most associated with being 'soft' and 'bouncy'?",
+                "ME": [{
+                    "text": "Triangles",
+                    "Wr": false
+                }, {
+                    "text": "Circles",
+                    "Wr": true
+                }, {
+                    "text": "Squares",
+                    "Wr": false
+                }, {
+                    "text": "Hexagons",
+                    "Wr": false
+                }]
+            }, {
+                "XAa": 0,
+                "question": "True or False: According to the principles in the video, a character's personality can be communicated *before* they even move or speak.",
+                "hint": "Think about seeing a silhouette of a character. Can you already guess if they are good or evil?",
+                "ME": [{
+                    "text": "True",
+                    "Wr": true
+                }, {
+                    "text": "False",
+                    "Wr": false
+                }]
+            }, {
+                "XAa": 0,
+                "question": "Which of these is NOT one of the three main topics listed in the video's description?",
+                "hint": "Review the three main concepts the video instructor, Josh, goes over.",
+                "ME": [{
+                    "text": "Shape Design",
+                    "Wr": false
+                }, {
+                    "text": "Shape Language",
+                    "Wr": false
+                }, {
+                    "text": "Shape Association",
+                    "Wr": false
+                }, {
+                    "text": "Shape Animation",
+                    "Wr": true
+                }]
+            }]
+        };
+
+        // --- DATA TRANSFORMATION ---
+        // This function converts the JSON data into a format the quiz logic can use.
+        const quizData = quizJSON.Vk.map(q => {
+            const options = {};
+            const keys = ['a', 'b', 'c', 'd'];
+            let correctKey = '';
+            
+            q.ME.forEach((option, index) => {
+                const key = keys[index];
+                options[key] = option.text;
+                if (option.Wr) {
+                    correctKey = key;
+                }
+            });
+
+            // Fill remaining options if less than 4
+            for(let i = q.ME.length; i < 4; i++) {
+                options[keys[i]] = " ";
+            }
+            
+            return {
+                question: q.question,
+                ...options,
+                correct: correctKey
+            };
+        });
+
+        // --- QUIZ LOGIC ---
+        const quiz = document.getElementById('quiz');
+        const answerEls = document.querySelectorAll('.answer');
+        const questionEl = document.getElementById('question');
+        const a_text = document.getElementById('a_text');
+        const b_text = document.getElementById('b_text');
+        const c_text = document.getElementById('c_text');
+        const d_text = document.getElementById('d_text');
+        const submitBtn = document.getElementById('submit');
+
+        let currentQuiz = 0;
+        let score = 0;
+
+        loadQuiz();
+
+        function loadQuiz() {
+            deselectAnswers();
+            const currentQuizData = quizData[currentQuiz];
+
+            questionEl.innerText = currentQuizData.question;
+            a_text.innerText = currentQuizData.a;
+            b_text.innerText = currentQuizData.b;
+            c_text.innerText = currentQuizData.c;
+            d_text.innerText = currentQuizData.d;
+
+            // Hide list items for empty options (like in True/False questions)
+            document.getElementById('a').parentElement.style.display = currentQuizData.a.trim() === "" ? "none" : "flex";
+            document.getElementById('b').parentElement.style.display = currentQuizData.b.trim() === "" ? "none" : "flex";
+            document.getElementById('c').parentElement.style.display = currentQuizData.c.trim() === "" ? "none" : "flex";
+            document.getElementById('d').parentElement.style.display = currentQuizData.d.trim() === "" ? "none" : "flex";
+        }
+
+        function deselectAnswers() {
+            answerEls.forEach(answerEl => {
+                answerEl.checked = false;
+                answerEl.parentElement.classList.remove('correct', 'incorrect');
+            });
+            submitBtn.innerText = "Submit";
+            submitBtn.disabled = false;
+        }
+
+        function getSelected() {
+            let answer;
+            answerEls.forEach(answerEl => {
+                if (answerEl.checked) {
+                    answer = answerEl.id;
+                }
+            });
+            return answer;
+        }
+
+        submitBtn.addEventListener('click', () => {
+            const answer = getSelected();
+            
+            if (answer) {
+                const correctAnswer = quizData[currentQuiz].correct;
+                const selectedLi = document.getElementById(answer).parentElement;
+
+                // Disable all radio buttons after submitting
+                answerEls.forEach(el => el.disabled = true);
+
+                // Show feedback
+                if (answer === correctAnswer) {
+                    score++;
+                    selectedLi.classList.add('correct');
+                } else {
+                    selectedLi.classList.add('incorrect');
+                    // Also highlight the correct answer
+                    document.getElementById(correctAnswer).parentElement.classList.add('correct');
+                }
+
+                submitBtn.innerText = "Next";
+                
+                // Wait a moment before loading the next question
+                setTimeout(() => {
+                    currentQuiz++;
+                    if (currentQuiz < quizData.length) {
+                        answerEls.forEach(el => el.disabled = false); // Re-enable radio buttons
+                        loadQuiz();
+                    } else {
+                        quiz.innerHTML = `
+                            <div class="quiz-header">
+                                <h2 class="results-title">You finished the quiz!</h2>
+                                <h3 class="results-score">You answered ${score}/${quizData.length} questions correctly.</h3>
+                            </div>
+                            <button class="reload-btn" onclick="location.reload()">Reload Quiz</button>
+                        `;
+                    }
+                }, 2000); // Wait 2 seconds to show feedback
+            } else {
+                // No answer selected
+                alert("Please select an answer!");
+            }
+        });
+    </script>
+</body>
+</html>
